@@ -2,6 +2,87 @@
 
 Budget-constrained multi-hop RAG packing experiments with offline evaluation support.
 
+## Architecture diagram
+
+```mermaid
+flowchart TD
+
+subgraph group_data["Data"]
+  node_dataset_adapter["Dataset adapter"]
+end
+
+subgraph group_retrieval_and_packing["Retrieval and packing"]
+  node_retriever["Retriever<br/>[retrieve.py]"]
+  node_budget_packers["Budget packers<br/>[pack.py]"]
+end
+
+subgraph group_evaluation["Evaluation"]
+  node_evaluation_runner["Evaluation runner<br/>[evaluate.py]"]
+  node_reader["Reader<br/>[reader.py]"]
+  node_answer_metrics["Answer metrics<br/>[metrics.py]"]
+  node_qualitative_examples["Qualitative examples<br/>[qualitative.py]"]
+end
+
+subgraph group_analysis["Analysis"]
+  node_budget_sweep["Budget sweep<br/>[sweep.py]"]
+  node_significance_tests["Significance tests<br/>[significance.py]"]
+  node_result_summarizer["Result summarizer"]
+  node_percentile_loader["Percentile loader<br/>[percentiles.py]"]
+  node_comparison_plots["Comparison plots<br/>[plot.py]"]
+  node_result_tables["Result tables<br/>[tables.py]"]
+  node_cross_method_plots["Cross-method plots<br/>[compare_plots.py]"]
+end
+
+node_experimenter(("Experimenter"))
+node_hugging_face_datasets{{"Hugging Face datasets"}}
+
+node_experimenter -->|"runs evaluation"| node_evaluation_runner
+node_experimenter -->|"sweeps budgets"| node_budget_sweep
+node_experimenter -->|"inspects examples"| node_qualitative_examples
+node_evaluation_runner -->|"loads examples"| node_dataset_adapter
+node_evaluation_runner -->|"retrieves candidates"| node_retriever
+node_evaluation_runner -->|"packs context"| node_budget_packers
+node_budget_packers -.->|"builds context"| node_reader
+node_evaluation_runner -->|"scores answers"| node_answer_metrics
+node_evaluation_runner -.->|"tests significance"| node_significance_tests
+node_evaluation_runner -.->|"summarizes results"| node_result_summarizer
+node_budget_sweep -->|"loads all budgets"| node_comparison_plots
+node_result_summarizer -.->|"renders tables"| node_result_tables
+node_comparison_plots -.->|"loads budgets"| node_percentile_loader
+node_cross_method_plots -.->|"compares methods"| node_comparison_plots
+node_dataset_adapter -->|"downloads datasets"| node_hugging_face_datasets
+
+click node_dataset_adapter "https://github.com/aaravhmodi/rag-packing/blob/main/datasets_adapter.py"
+click node_retriever "https://github.com/aaravhmodi/rag-packing/blob/main/retrieve.py"
+click node_budget_packers "https://github.com/aaravhmodi/rag-packing/blob/main/pack.py"
+click node_evaluation_runner "https://github.com/aaravhmodi/rag-packing/blob/main/evaluate.py"
+click node_reader "https://github.com/aaravhmodi/rag-packing/blob/main/reader.py"
+click node_answer_metrics "https://github.com/aaravhmodi/rag-packing/blob/main/metrics.py"
+click node_qualitative_examples "https://github.com/aaravhmodi/rag-packing/blob/main/qualitative.py"
+click node_budget_sweep "https://github.com/aaravhmodi/rag-packing/blob/main/sweep.py"
+click node_significance_tests "https://github.com/aaravhmodi/rag-packing/blob/main/significance.py"
+click node_result_summarizer "https://github.com/aaravhmodi/rag-packing/blob/main/summarize_results.py"
+click node_percentile_loader "https://github.com/aaravhmodi/rag-packing/blob/main/percentiles.py"
+click node_comparison_plots "https://github.com/aaravhmodi/rag-packing/blob/main/plot.py"
+click node_result_tables "https://github.com/aaravhmodi/rag-packing/blob/main/tables.py"
+click node_cross_method_plots "https://github.com/aaravhmodi/rag-packing/blob/main/compare_plots.py"
+
+classDef toneNeutral fill:#f8fafc,stroke:#334155,stroke-width:1.5px,color:#0f172a
+classDef toneBlue fill:#dbeafe,stroke:#2563eb,stroke-width:1.5px,color:#172554
+classDef toneAmber fill:#fef3c7,stroke:#d97706,stroke-width:1.5px,color:#78350f
+classDef toneMint fill:#dcfce7,stroke:#16a34a,stroke-width:1.5px,color:#14532d
+classDef toneRose fill:#ffe4e6,stroke:#e11d48,stroke-width:1.5px,color:#881337
+classDef toneIndigo fill:#e0e7ff,stroke:#4f46e5,stroke-width:1.5px,color:#312e81
+classDef toneTeal fill:#ccfbf1,stroke:#0f766e,stroke-width:1.5px,color:#134e4a
+class node_dataset_adapter toneBlue
+class node_retriever,node_budget_packers toneAmber
+class node_evaluation_runner,node_reader,node_answer_metrics,node_qualitative_examples toneMint
+class node_budget_sweep,node_significance_tests,node_result_summarizer,node_percentile_loader,node_comparison_plots,node_result_tables,node_cross_method_plots toneRose
+class node_experimenter,node_hugging_face_datasets toneIndigo
+```
+
+Drawn from the code by [GitDiagram](https://gitdiagram.com/aaravhmodi/rag-packing), where you can explore it.
+
 ## Setup
 
 ```bash
